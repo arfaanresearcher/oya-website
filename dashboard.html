@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OYA Dashboard</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+  :root { --ink:#0E1B17; --ink-2:#3B4A44; --muted:#6B7A73; --green:#0A7A52; --green-d:#075C3E; --leaf:#DDF3E7; --sun:#FF6B2C; --sun-l:#FFE3D3; --cream:#FFF8EF; --line:#E8DCCB; --red:#C0392B; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, system-ui, sans-serif; background: var(--cream); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  h1, h2, .brand { font-family: "Bricolage Grotesque", Inter, sans-serif; letter-spacing: -.02em; }
+  a { color: var(--green); }
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 800; color: var(--ink); text-decoration: none; }
+  .brand svg { width: 30px; height: 30px; }
+  button { font: inherit; cursor: pointer; }
+  .btn { border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 600; font-size: 14px; background: var(--green); color: #fff; }
+  .btn:hover { background: var(--green-d); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+  .btn.small { padding: 6px 12px; font-size: 13px; }
+  .btn.red { background: transparent; color: var(--red); border: 1.5px solid #F1C6C1; }
+  input, select { font: inherit; width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; outline: none; }
+  input:focus, select:focus { border-color: var(--green); }
+  label { font-size: 13px; font-weight: 600; color: var(--ink-2); display: block; margin: 14px 0 6px; }
+
+  /* login */
+  #login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+  .login-card { width: 100%; max-width: 420px; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 34px; box-shadow: 0 18px 50px -24px rgba(14,27,23,.35); }
+  .login-card h1 { font-size: 28px; margin: 22px 0 6px; }
+  .login-card p { color: var(--muted); font-size: 14px; }
+  .login-card .btn { width: 100%; margin-top: 22px; padding: 13px; font-size: 15px; }
+  .err { color: var(--red); font-size: 14px; margin-top: 12px; min-height: 18px; }
+  .alt { display: flex; justify-content: space-between; margin-top: 16px; font-size: 13px; }
+  .alt a { cursor: pointer; }
+
+  /* app */
+  #app { display: none; }
+  header { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+  .hd { max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .hd-r { display: flex; gap: 10px; align-items: center; }
+  .hd-r select { width: auto; padding: 8px 12px; }
+  main { max-width: 1200px; margin: 0 auto; padding: 28px 24px 60px; }
+  .title { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+  .title h1 { font-size: 32px; }
+  .title p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+  .badge.on { background: var(--leaf); color: var(--green-d); } .badge.off { background: var(--sun-l); color: #B5440F; }
+  .badge.demo { background: #E7E4FF; color: #4B3FB5; }
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 26px; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  .kpi small { color: var(--muted); font-size: 12.5px; font-weight: 500; }
+  .kpi b { display: block; font-family: "Bricolage Grotesque", Inter, system-ui, sans-serif; font-size: 28px; margin-top: 4px; }
+  .kpi.warn b { color: var(--sun); }
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 0; overflow-x: auto; }
+  .tab { background: none; border: 0; padding: 12px 16px; font-weight: 600; font-size: 14px; color: var(--muted); border-bottom: 2.5px solid transparent; white-space: nowrap; }
+  .tab.on { color: var(--ink); border-color: var(--sun); }
+  .tab .n { background: var(--cream); border-radius: 999px; padding: 1px 8px; margin-left: 6px; font-size: 12px; }
+  .panel { background: #fff; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 16px 16px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: 12px 16px; background: #FCF8F2; }
+  td { padding: 12px 16px; border-top: 1px solid var(--line); vertical-align: top; }
+  .pill { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .pill.ok { background: var(--leaf); color: var(--green-d); } .pill.wait { background: var(--sun-l); color: #B5440F; } .pill.bad { background: #FBE3E0; color: var(--red); } .pill.neutral { background: #EEE; color: #555; }
+  .empty { padding: 40px; text-align: center; color: var(--muted); }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; display: none; z-index: 99; max-width: 90vw; }
+  @media (max-width: 1000px) { .kpis { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 600px) { .kpis { grid-template-columns: repeat(2, 1fr); } .title h1 { font-size: 26px; } .hd-r .who { display: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6B2C"/><stop offset=".55" stop-color="#FF3D7F"/><stop offset="1" stop-color="#7C5CFF"/></linearGradient></defs><symbol id="logo" viewBox="0 0 40 40"><path d="M20 3C10.6 3 3 10.1 3 19c0 4 1.6 7.7 4.2 10.5L5.5 37l7.6-3.2c2.1.8 4.4 1.2 6.9 1.2 9.4 0 17-7.1 17-16S29.4 3 20 3Z" fill="url(#lg)"/><circle cx="20" cy="19" r="7.2" fill="none" stroke="#fff" stroke-width="4"/></symbol></svg>
+
+<section id="login">
+  <form class="login-card" id="loginForm">
+    <a class="brand" href="index.html"><svg><use href="#logo"/></svg>OYA</a>
+    <h1 id="loginTitle">Client dashboard</h1>
+    <p id="loginHint">Use the Business ID and access code we sent you on WhatsApp.</p>
+    <div id="clientFields">
+      <label for="tid">Business ID</label><input id="tid" placeholder="e.g. kilimani-smiles-dental" autocomplete="username">
+      <label for="tok">Access code</label><input id="tok" type="password" autocomplete="current-password">
+    </div>
+    <div id="adminFields" style="display:none">
+      <label for="adm">Admin token</label><input id="adm" type="password">
+    </div>
+    <button class="btn" type="submit">Log in</button>
+    <div class="err" id="err"></div>
+    <div class="alt"><a id="toggleAdmin">OYA team login</a><a id="demoBtn">View a demo</a></div>
+  </form>
+</section>
+
+<div id="app">
+  <header><div class="hd">
+    <a class="brand" href="index.html"><svg><use href="#logo"/></svg>OYA</a>
+    <div class="hd-r">
+      <select id="tenantPick" style="display:none"></select>
+      <span class="muted who" id="who"></span>
+      <button class="btn ghost small" id="refresh">Refresh</button>
+      <button class="btn ghost small" id="logout">Log out</button>
+    </div>
+  </div></header>
+  <main>
+    <div class="title">
+      <div><h1 id="bizName">…</h1><p id="bizMeta"></p></div>
+      <div id="statusBadges"></div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="panel" id="panel"></div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = (new URLSearchParams(location.search).get("api") || window.OYA_API || "").replace(/\/$/, "");
+const $ = id => document.getElementById(id);
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+                del(k) { try { localStorage.removeItem(k); } catch {} } };
+let S = { mode: null, tenantId: null, token: null, admin: null, data: null, regs: [], tab: "bookings", timer: null };
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n, c) => `${c || ""} ${Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`.trim();
+const when = iso => iso ? new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+const toast = m => { const t = $("toast"); t.textContent = m; t.style.display = "block"; setTimeout(() => t.style.display = "none", 3500); };
+const pill = s => { const m = { paid: "ok", confirmed: "ok", approved: "ok", pending: "wait", awaiting_payment: "wait", failed: "bad", cancelled: "bad", rejected: "bad" }; return `<span class="pill ${m[s] || "neutral"}">${esc((s || "").replace(/_/g, " "))}</span>`; };
+
+async function api(path, opts = {}) {
+  const headers = { "Content-Type": "application/json" };
+  if (S.admin) headers["X-Admin-Token"] = S.admin;
+  if (S.token) headers["X-Dashboard-Token"] = S.token;
+  const r = await fetch(API + path, { ...opts, headers });
+  if (!r.ok) throw new Error(r.status === 401 ? "Wrong ID or access code." : r.status === 404 ? "Business ID not found." : `Server error (${r.status}).`);
+  return r.json();
+}
+
+// ---------- login ----------
+let adminMode = false;
+$("toggleAdmin").onclick = () => {
+  adminMode = !adminMode;
+  $("clientFields").style.display = adminMode ? "none" : "block";
+  $("adminFields").style.display = adminMode ? "block" : "none";
+  $("loginTitle").textContent = adminMode ? "OYA team login" : "Client dashboard";
+  $("loginHint").textContent = adminMode ? "Manage sign-ups and every client account." : "Use the Business ID and access code we sent you on WhatsApp.";
+  $("toggleAdmin").textContent = adminMode ? "Client login" : "OYA team login";
+};
+$("loginForm").onsubmit = async e => {
+  e.preventDefault(); $("err").textContent = "";
+  try {
+    if (adminMode) {
+      S = { ...S, mode: "admin", admin: $("adm").value.trim(), token: null };
+      const tenants = await api("/admin/tenants");
+      store.set("oya_admin", S.admin);
+      setupTenantPicker(tenants);
+    } else {
+      S = { ...S, mode: "client", tenantId: $("tid").value.trim().toLowerCase(), token: $("tok").value.trim(), admin: null };
+      await load();
+      store.set("oya_tid", S.tenantId); store.set("oya_tok", S.token);
+    }
+    enterApp();
+  } catch (err) {
+    $("err").textContent = API ? (err.message.includes("fetch") ? "Can't reach the OYA server. Check config.js." : err.message) : "API address not set in config.js.";
+  }
+};
+$("logout").onclick = () => { ["oya_tid", "oya_tok", "oya_admin"].forEach(store.del); location.reload(); };
+$("refresh").onclick = () => load().then(() => toast("Updated"));
+
+function setupTenantPicker(tenants) {
+  const sel = $("tenantPick");
+  sel.innerHTML = `<option value="__signups">Sign-ups (new registrations)</option>` +
+    tenants.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("");
+  sel.style.display = "inline-block";
+  sel.onchange = () => { S.tenantId = sel.value === "__signups" ? null : sel.value; S.tab = S.tenantId ? "bookings" : "signups"; load(); };
+  S.tenantId = null; S.tab = "signups";
+}
+
+function enterApp() {
+  $("login").style.display = "none"; $("app").style.display = "block";
+  $("who").textContent = S.mode === "admin" ? "OYA team" : S.mode === "demo" ? "Demo mode" : S.tenantId;
+  load();
+  clearInterval(S.timer);
+  if (S.mode !== "demo") S.timer = setInterval(load, 30000);
+}
+
+// ---------- data ----------
+async function load() {
+  if (S.mode === "demo") { S.data = DEMO; return render(); }
+  if (S.mode === "admin" && !S.tenantId) { S.regs = await api("/admin/registrations"); return renderSignups(); }
+  S.data = await api(`/admin/${encodeURIComponent(S.tenantId)}/summary`);
+  render();
+}
+
+function render() {
+  const d = S.data, t = d.tenant, cur = t.currency;
+  $("bizName").textContent = t.name;
+  $("bizMeta").textContent = `${t.vertical.replace("_", " ")} · ${t.city} · AI assistant: ${t.assistant}`;
+  $("statusBadges").innerHTML = S.mode === "demo" ? `<span class="badge demo">Example data</span>` :
+    (t.whatsapp_connected ? `<span class="badge on">● WhatsApp live</span>` : `<span class="badge off">● WhatsApp not connected yet</span>`);
+  const k = [
+    ["Conversations", d.conversations], ["Need a person", d.needs_human, d.needs_human > 0 ? "warn" : ""],
+    ["Bookings", d.bookings.length], ["Orders", d.orders.length], ["Leads", d.leads.length], ["Paid", money(d.revenue_paid, cur)],
+  ];
+  $("kpis").innerHTML = k.map(([l, v, c]) => `<div class="kpi ${c || ""}"><small>${l}</small><b>${esc(v)}</b></div>`).join("");
+  const tabs = [["bookings", "Bookings", d.bookings.length], ["orders", "Orders", d.orders.length], ["leads", "Leads", d.leads.length], ["payments", "Payments", d.payments.length]];
+  if (S.mode === "admin") tabs.push(["signups", "Sign-ups", null]);
+  $("tabs").innerHTML = tabs.map(([id, l, n]) => `<button class="tab ${S.tab === id ? "on" : ""}" data-t="${id}">${l}${n != null ? `<span class="n">${n}</span>` : ""}</button>`).join("");
+  $("tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => { S.tab = b.dataset.t; if (S.tab === "signups") { $("tenantPick").value = "__signups"; S.tenantId = null; load(); } else render(); });
+  $("panel").innerHTML = table(S.tab, d, cur);
+}
+
+function table(tab, d, cur) {
+  const T = (heads, rows) => rows.length ? `<table><thead><tr>${heads.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>` : `<div class="empty">Nothing here yet. New ${tab} from WhatsApp will appear automatically.</div>`;
+  if (tab === "bookings") return T(["Customer", "Service", "Date", "Time", "Amount", "Status"],
+    d.bookings.map(b => `<tr><td>${esc(b.customer_name)}<div class="muted">${esc(b.notes)}</div></td><td>${esc(b.item_name)}</td><td>${esc(b.date)}</td><td>${esc(b.time)}</td><td>${money(b.amount, cur)}</td><td>${pill(b.status)}</td></tr>`));
+  if (tab === "orders") return T(["Order", "Items", "Delivery", "Total", "Status", "Created"],
+    d.orders.map(o => { let items = []; try { items = JSON.parse(o.items_json); } catch {} return `<tr><td>#${o.id}</td><td>${items.map(i => `${esc(i.quantity)} × ${esc(i.name)}`).join("<br>")}</td><td>${esc(o.delivery_address)}</td><td>${money(o.total, cur)}</td><td>${pill(o.status)}</td><td class="muted">${when(o.created_at)}</td></tr>`; }));
+  if (tab === "leads") return T(["Name", "Interested in", "Budget", "Notes", "Created"],
+    d.leads.map(l => `<tr><td>${esc(l.name) || "—"}</td><td>${esc(l.interest)}</td><td>${esc(l.budget)}</td><td>${esc(l.notes)}</td><td class="muted">${when(l.created_at)}</td></tr>`));
+  if (tab === "payments") return T(["Ref", "For", "Amount", "Method", "Status", "Created"],
+    d.payments.map(p => `<tr><td>#${p.id}</td><td>${esc(p.ref_type)} #${esc(p.ref_id)}</td><td>${money(p.amount, p.currency)}</td><td>${esc(p.provider)}</td><td>${pill(p.status)}</td><td class="muted">${when(p.created_at)}</td></tr>`));
+  return "";
+}
+
+function renderSignups() {
+  $("bizName").textContent = "Sign-ups";
+  $("bizMeta").textContent = "Businesses that registered through the OYA WhatsApp number";
+  $("statusBadges").innerHTML = "";
+  const pending = S.regs.filter(r => r.status === "pending").length;
+  $("kpis").innerHTML = [["Pending", pending, pending ? "warn" : ""], ["Approved", S.regs.filter(r => r.status === "approved").length], ["Total", S.regs.length]]
+    .map(([l, v, c]) => `<div class="kpi ${c || ""}"><small>${l}</small><b>${v}</b></div>`).join("");
+  $("tabs").innerHTML = `<button class="tab on">Registrations<span class="n">${S.regs.length}</span></button>`;
+  $("panel").innerHTML = S.regs.length ? `<table><thead><tr><th>#</th><th>Business</th><th>Owner</th><th>Plan</th><th>Payments</th><th>Status</th><th></th></tr></thead><tbody>${S.regs.map(r => `
+    <tr><td>${r.id}</td><td><b>${esc(r.business_name)}</b><div class="muted">${esc(r.business_type)} · ${esc(r.city)}, ${esc(r.country)}</div></td>
+    <td>${esc(r.owner_name)}<div class="muted">${esc(r.owner_phone)} ${esc(r.owner_email)}</div></td><td>${esc(r.plan)}</td><td>${esc(r.payment_method)}</td>
+    <td>${pill(r.status)}${r.tenant_id ? `<div class="muted">${esc(r.tenant_id)}</div>` : ""}</td>
+    <td>${r.status === "pending" ? `<button class="btn small" data-ap="${r.id}">Approve</button> <button class="btn red small" data-rj="${r.id}">Reject</button>` : ""}</td></tr>`).join("")}</tbody></table>`
+    : `<div class="empty">No sign-ups yet. Share your Register on WhatsApp link.</div>`;
+  $("panel").querySelectorAll("[data-ap]").forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { const out = await api(`/admin/registrations/${b.dataset.ap}/approve`, { method: "POST" });
+      toast(`Approved: ${out.tenant_id}. Access code sent on WhatsApp.`);
+      setupTenantPicker(await api("/admin/tenants")); load();
+    } catch (e) { toast(e.message); b.disabled = false; }
+  });
+  $("panel").querySelectorAll("[data-rj]").forEach(b => b.onclick = async () => {
+    if (!confirm("Reject this registration?")) return;
+    await api(`/admin/registrations/${b.dataset.rj}/reject`, { method: "POST" }); load();
+  });
+}
+
+// ---------- demo data ----------
+const DEMO = {
+  tenant: { name: "Afya Bora Medical Centre", vertical: "clinic", city: "Nairobi (Kilimani)", currency: "KES", assistant: "Amani", whatsapp_connected: true },
+  conversations: 184, needs_human: 2, revenue_paid: 61500,
+  bookings: [
+    { customer_name: "Wanjiru", notes: "Fever and cough", item_name: "General consultation", date: "2026-12-08", time: "09:30", amount: 1500, status: "confirmed" },
+    { customer_name: "Otieno", notes: "", item_name: "Dental check-up and cleaning", date: "2026-12-08", time: "11:00", amount: 3500, status: "confirmed" },
+    { customer_name: "Amina", notes: "Second trimester", item_name: "Antenatal check-up", date: "2026-12-09", time: "08:30", amount: 2000, status: "awaiting_payment" },
+    { customer_name: "Kevin", notes: "", item_name: "Basic lab panel", date: "2026-12-09", time: "10:15", amount: 3000, status: "confirmed" },
+  ],
+  orders: [],
+  leads: [{ name: "Grace M.", interest: "Corporate health checks for 40 staff", budget: "KES 200k", notes: "Wants a call Monday", created_at: "2026-12-05T10:20:00Z" }],
+  payments: [
+    { id: 41, ref_type: "booking", ref_id: 1, amount: 1500, currency: "KES", provider: "mpesa", status: "paid", created_at: "2026-12-06T05:14:00Z" },
+    { id: 40, ref_type: "booking", ref_id: 2, amount: 3500, currency: "KES", provider: "mpesa", status: "paid", created_at: "2026-12-06T04:51:00Z" },
+    { id: 39, ref_type: "booking", ref_id: 3, amount: 2000, currency: "KES", provider: "mpesa", status: "pending", created_at: "2026-12-06T04:40:00Z" },
+  ],
+};
+$("demoBtn").onclick = () => { S.mode = "demo"; enterApp(); };
+
+// ---------- auto login ----------
+(async () => {
+  const adm = store.get("oya_admin"), tid = store.get("oya_tid"), tok = store.get("oya_tok");
+  try {
+    if (adm) { S = { ...S, mode: "admin", admin: adm }; setupTenantPicker(await api("/admin/tenants")); enterApp(); }
+    else if (tid && tok) { S = { ...S, mode: "client", tenantId: tid, token: tok }; await load(); enterApp(); }
+  } catch { ["oya_tid", "oya_tok", "oya_admin"].forEach(store.del); }
+})();
+</script>
+</body>
+</html>
